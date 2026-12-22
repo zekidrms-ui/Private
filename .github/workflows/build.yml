@@ -1,0 +1,31 @@
+name: APK Derle
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Projeyi aç
+        run: unzip -o proje.zip
+      - name: Kütüphaneleri uygulamaya göm (internetsiz çalışsın)
+        run: |
+          cd app/src/main/assets
+          C=https://cdnjs.cloudflare.com/ajax/libs
+          curl -fsSLO $C/pdf.js/3.11.174/pdf.min.js
+          curl -fsSLO $C/pdf.js/3.11.174/pdf.worker.min.js
+          curl -fsSLO $C/mammoth/1.6.0/mammoth.browser.min.js
+          sed -i "s#$C/pdf.js/3.11.174/##g; s#$C/mammoth/1.6.0/##g" index.html
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ZND-Hizli-Okuma-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
